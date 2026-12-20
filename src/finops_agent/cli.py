@@ -72,12 +72,15 @@ def main(argv: list[str] | None = None) -> int:
 
     md = markdown.render(snap, findings, summary, drafts, unmanaged, warnings)
     markdown.write(out, md, findings)
+    from .report import html
+    html.write(out, html.build_data(snap, findings, drafts, unmanaged,
+                                    Path(args.tf_dir).parent if args.tf_dir else None, summary))
     if args.save_snapshot:
         import json
         (out / "snapshot.json").write_text(json.dumps(snap.to_dict(), indent=2))
 
     total = sum(f.monthly_saving_usd or 0 for f in findings)
-    print(f"{len(findings)} findings, about ${total:,.2f}/month. Report: {out / 'report.md'}. PR drafts: {len(drafts)}")
+    print(f"{len(findings)} findings, about ${total:,.2f}/month. Report: {out / 'report.md'}. Dashboard: {out / 'dashboard.html'}. PR drafts: {len(drafts)}")
 
     if args.open_prs:
         token = os.environ.get("GITHUB_TOKEN")

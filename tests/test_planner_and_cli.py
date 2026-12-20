@@ -28,3 +28,6 @@ def test_cli_end_to_end(tmp_path):
     assert "Estimated saving:** $257.95" in (tmp_path / "report.md").read_text()
     assert len(json.loads((tmp_path / "findings.json").read_text())) == 15
     assert len(list((tmp_path / "prs").iterdir())) == 8
+    page = (tmp_path / "dashboard.html").read_text()
+    assert "<!DOCTYPE html>" in page and '"slug": "01-ebs-unattached' in page
+    assert "</script>" not in page.split('id="data">')[1].split("</script>")[0]

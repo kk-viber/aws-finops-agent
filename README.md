@@ -12,6 +12,8 @@ $ finops-agent audit --fixtures fixtures/sample-account.json \
 
 On the sample account that is about 20% of the last 30 days' spend. See the [sample report](docs/sample-report.md) and a [sample pull request](docs/sample-pr.md).
 
+Every run also writes `out/dashboard.html`: a single-file, clickable dashboard with savings by check, a filterable list of findings with their evidence, and each drafted PR with its diff. It needs no server; open it in a browser.
+
 ## Why
 
 Cloud waste is rarely one big mistake. It is a forgotten 750 GB volume, a load balancer nobody routes to, a log group that keeps data forever. Each costs a little, nobody owns it, and cleaning it up by hand in the console drifts from the infrastructure code. This agent finds that waste continuously and proposes the fix *in code*, through the same review process as any other change.
@@ -68,6 +70,7 @@ Demo mode needs no AWS account:
 pip install -e ".[dev]"
 finops-agent audit --fixtures fixtures/sample-account.json \
   --tf-dir demo-infra --tf-state fixtures/demo-infra.state.json --out out
+open out/dashboard.html     # clickable dashboard
 open out/report.md          # report
 ls out/prs/                 # one folder per PR: PR.md + changes.diff
 pytest -q                   # 20 tests, including the read-only guard against moto
@@ -106,7 +109,7 @@ src/finops_agent/
   checks/       storage, compute, network, hygiene checks
   agent/        planner (Claude or deterministic)
   iac/          state lookup, HCL patching, PR drafts and GitHub client
-  report/       Markdown and JSON reports
+  report/       Markdown, JSON and HTML dashboard
 fixtures/       synthetic sample account and Terraform state
 demo-infra/     synthetic Terraform with deliberate waste
 iam/            read-only policy and GitHub OIDC role
