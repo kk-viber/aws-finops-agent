@@ -1,0 +1,146 @@
+{
+  "format_version": "1.0",
+  "terraform_version": "1.9.0",
+  "values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_instance.api_server",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "api_server",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "i-0a1b2c3d4e5f60001"
+          }
+        },
+        {
+          "address": "aws_instance.batch_worker",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "batch_worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "i-0a1b2c3d4e5f60002"
+          }
+        },
+        {
+          "address": "aws_instance.jenkins_old",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "jenkins_old",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "i-0a1b2c3d4e5f60003"
+          }
+        },
+        {
+          "address": "aws_instance.web_1",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "web_1",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "i-0a1b2c3d4e5f60004"
+          }
+        },
+        {
+          "address": "aws_ebs_volume.batch_data",
+          "mode": "managed",
+          "type": "aws_ebs_volume",
+          "name": "batch_data",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "vol-0a1b2c3d4e5f60002"
+          }
+        },
+        {
+          "address": "aws_ebs_volume.jenkins_home",
+          "mode": "managed",
+          "type": "aws_ebs_volume",
+          "name": "jenkins_home",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "vol-0a1b2c3d4e5f60003"
+          }
+        },
+        {
+          "address": "aws_ebs_volume.old_db_backup",
+          "mode": "managed",
+          "type": "aws_ebs_volume",
+          "name": "old_db_backup",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "vol-0a1b2c3d4e5f60004"
+          }
+        },
+        {
+          "address": "aws_s3_bucket.logs",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "logs",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "demo-sandbox-logs",
+            "bucket": "demo-sandbox-logs"
+          }
+        },
+        {
+          "address": "aws_s3_bucket.assets",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "assets",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "demo-sandbox-assets",
+            "bucket": "demo-sandbox-assets"
+          }
+        },
+        {
+          "address": "aws_eip.old_vpn",
+          "mode": "managed",
+          "type": "aws_eip",
+          "name": "old_vpn",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "eipalloc-0a1b2c3d4e5f60002",
+            "allocation_id": "eipalloc-0a1b2c3d4e5f60002"
+          }
+        },
+        {
+          "address": "aws_lb.legacy_alb",
+          "mode": "managed",
+          "type": "aws_lb",
+          "name": "legacy_alb",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/legacy-alb/0a1b2c3d4e5f6001",
+            "arn": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/legacy-alb/0a1b2c3d4e5f6001"
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.etl_nightly",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "etl_nightly",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "/aws/lambda/etl-nightly",
+            "name": "/aws/lambda/etl-nightly"
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.web",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "web",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "/app/web",
+            "name": "/app/web"
+          }
+        }
+      ]
+    }
+  }
+}

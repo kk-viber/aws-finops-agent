@@ -1,0 +1,23 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Demo audit on sample data
+        run: finops-agent audit --fixtures fixtures/sample-account.json --tf-dir demo-infra --tf-state fixtures/demo-infra.state.json --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-report
+          path: out/

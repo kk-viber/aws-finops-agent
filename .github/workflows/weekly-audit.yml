@@ -1,0 +1,32 @@
+# Weekly read-only audit of a real account. Disabled until you set the AWS_AUDIT_ROLE_ARN
+# repository variable (see iam/github-oidc-role.tf). PRs open only if OPEN_PRS is "true".
+name: weekly-audit
+on:
+  schedule:
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  audit:
+    if: vars.AWS_AUDIT_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[aws,claude]"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_AUDIT_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+      - name: Audit
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: finops-agent audit --live --region "${{ vars.AWS_REGION || 'us-east-1' }}" --use-claude --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-report
+          path: out/
