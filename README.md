@@ -118,6 +118,12 @@ docs/           architecture, sample report, sample PR
 
 All data in this repository is synthetic.
 
+## Try it in your browser
+
+The `web/` folder is a small web app, deployed to GitHub Pages at **https://kk-viber.github.io/aws-finops-agent/** by [`.github/workflows/pages.yml`](.github/workflows/pages.yml). It shows a sample run, and anyone can load their own files and run the real Python code in the browser with [Pyodide](https://pyodide.org). Nothing is uploaded to a server and no API keys are involved.
+
+Sign-up and sign-in are built in and switched off by default. To switch them on, create a free [Supabase](https://supabase.com) project, put its Project URL and anon public key in [`web/config.js`](web/config.js), and add the Pages address under Authentication > URL Configuration. The anon key is designed to be public; the site stores nothing in the database.
+
 ## License
 
 MIT

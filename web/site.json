@@ -1,0 +1,8 @@
+{
+  "package": "finops_agent",
+  "sample_cmd": ["finops-agent", "audit", "--fixtures", "fixtures/sample-account.json", "--tf-dir", "demo-infra",
+                 "--tf-state", "fixtures/demo-infra.state.json"],
+  "samples": [
+    {"path": "fixtures/sample-account.json", "name": "sample-account.json", "about": "a made-up account snapshot to edit and load"}
+  ]
+}

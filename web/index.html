@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading…</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0c);--ink:light-dark(#0b0b0c,#f1f1f1);--soft:light-dark(#555b66,#a3a8b2);--line:light-dark(#e2e4e8,#24262b);--panel:light-dark(#f4f5f7,#141518);--accent:var(--app-accent,#1240e0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1}
+h1{font-size:clamp(30px,4vw,46px);margin:0 0 8px}
+h2{font-size:24px;margin:0 0 8px}
+.bar{background:var(--accent);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.bar a{color:#fff}
+.band{padding:clamp(22px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.note{color:var(--soft);font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+button,.btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+iframe{width:100%;height:min(1400px,85vh);border:1px solid var(--line);background:#fff}
+.panel{background:var(--panel);padding:20px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input[type=email],input[type=password]{font:16px Inter,sans-serif;width:100%;max-width:360px;min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=file]{font:15px Inter,sans-serif;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.msg{margin-top:10px;font-size:15px}
+.msg.err{color:#d23b2a}
+[hidden]{display:none!important}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script src="config.js"></script>
+<script src="app-config.js"></script>
+</head>
+<body>
+<div class="bar"><strong id="brand">…</strong><span id="who" class="note" style="color:#fff"></span></div>
+<header class="band"><div class="wrap">
+  <h1 id="name">…</h1>
+  <p id="pitch" style="max-width:70ch;margin:0"></p>
+  <div class="row"><a class="btn" id="repo">Source on GitHub</a></div>
+  <div class="tabs" role="group" aria-label="Views">
+    <button id="t-sample" aria-pressed="true">Sample run</button>
+    <button id="t-try" aria-pressed="false">Try it on your files</button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section id="v-sample">
+    <p class="note" id="sample-note">Results of one run on made-up sample data.</p>
+    <iframe id="sample" title="Sample run dashboard" src="sample/dashboard.html"></iframe>
+  </section>
+
+  <section id="v-try" hidden>
+    <div class="grid">
+      <div class="panel" id="auth">
+        <h2>Your account</h2>
+        <p class="note" id="auth-off">Sign-in isn't switched on for this site yet, so anyone can try the tool. Your files stay in your browser.</p>
+        <form id="auth-form" hidden>
+          <label for="email">Email</label>
+          <input type="email" id="email" autocomplete="email" required>
+          <label for="password">Password</label>
+          <input type="password" id="password" autocomplete="current-password" minlength="8" required>
+          <div class="row">
+            <button type="submit" class="primary" id="signin">Sign in</button>
+            <button type="button" id="signup">Create account</button>
+          </div>
+        </form>
+        <div id="signed" hidden>
+          <p>Signed in as <strong id="email-shown"></strong>.</p>
+          <button type="button" id="signout">Sign out</button>
+        </div>
+        <div class="msg" id="auth-msg" role="status"></div>
+      </div>
+      <div class="panel" id="runner">
+        <h2>Run the tool</h2>
+        <p class="note">The real Python code runs in your browser with Pyodide. Nothing is uploaded to a server.</p>
+        <div id="inputs"></div>
+        <div class="row">
+          <button class="primary" id="run" disabled>Run</button>
+          <a class="btn" id="samples" href="samples/">Download sample files</a>
+        </div>
+        <div class="msg" id="run-msg" role="status"></div>
+      </div>
+    </div>
+    <iframe id="result" title="Your results" hidden></iframe>
+  </section>
+</div></main>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="wrap note" id="foot"></div></footer>
+<script src="app.js"></script>
+</body>
+</html>

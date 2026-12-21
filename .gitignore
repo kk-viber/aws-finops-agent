@@ -6,3 +6,5 @@ out/
 .terraform/
 *.tfstate
 *.tfstate.backup
+_site/
+out-pages/
