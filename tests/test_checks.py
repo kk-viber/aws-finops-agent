@@ -8,8 +8,8 @@ def by_check(findings, check_id):
 
 def test_sample_account_totals(snap, prices):
     findings = run_all(snap, prices)
-    assert len(findings) == 15
-    assert round(sum(f.monthly_saving_usd or 0 for f in findings), 2) == 257.95
+    assert len(findings) == 18
+    assert round(sum(f.monthly_saving_usd or 0 for f in findings), 2) == 421.47
 
 
 def test_unattached_volumes_are_deletes_needing_review(snap, prices):
@@ -50,3 +50,22 @@ def test_only_filter(snap, prices):
 def test_clean_account_has_no_findings(prices):
     from finops_agent.snapshot import Snapshot
     assert run_all(Snapshot.from_dict({}), prices) == []
+
+
+def test_idle_nat_gateway_only_below_threshold(snap, prices):
+    found = by_check(run_all(snap, prices), "nat-idle")
+    assert set(found) == {"legacy-nat"}
+    assert found["legacy-nat"].fix.kind == FixKind.DELETE and found["legacy-nat"].needs_human_review
+
+
+def test_idle_database_is_report_only(snap, prices):
+    found = by_check(run_all(snap, prices), "rds-idle")
+    assert set(found) == {"reports-db"}
+    assert found["reports-db"].monthly_saving_usd == 124.83
+    assert found["reports-db"].fix.kind == FixKind.REPORT_ONLY
+
+
+def test_old_database_class_moves_to_next_generation(snap, prices):
+    found = by_check(run_all(snap, prices), "rds-previous-generation")
+    assert found["orders-db"].fix.new_value == "db.m5.large"
+    assert found["orders-db"].monthly_saving_usd == 5.84  # Multi-AZ doubles the price difference

@@ -7,10 +7,10 @@ It looks at an AWS account, finds money being wasted (idle instances, unattached
 ```text
 $ finops-agent audit --fixtures fixtures/sample-account.json \
     --tf-dir demo-infra --tf-state fixtures/demo-infra.state.json
-15 findings, about $257.95/month. Report: out/report.md. PR drafts: 8
+18 findings, about $421.47/month. Report: out/report.md. PR drafts: 10
 ```
 
-On the sample account that is about 20% of the last 30 days' spend. See the [sample report](docs/sample-report.md) and a [sample pull request](docs/sample-pr.md).
+On the sample account that is about 33% of the last 30 days' spend. See the [sample report](docs/sample-report.md) and a [sample pull request](docs/sample-pr.md).
 
 Every run also writes `out/dashboard.html`: a single-file, clickable dashboard with savings by check, a filterable list of findings with their evidence, and each drafted PR with its diff. It needs no server; open it in a browser.
 
@@ -30,6 +30,9 @@ Cloud waste is rarely one big mistake. It is a forgotten 750 GB volume, a load b
 | `ec2-stopped-with-ebs` | Stopped instances still pay for their disks | Report only, ask the owner |
 | `eip-unassociated` | Every public IPv4 address is billed | Release the address (own PR, needs review) |
 | `lb-idle` | No healthy targets or no requests in 14 days | Remove the load balancer (own PR, needs review) |
+| `nat-idle` | A NAT gateway bills every hour, even with under 1 GB of traffic in 14 days | Remove it (own PR, needs review), or use VPC endpoints |
+| `rds-idle` | A database with zero connections in 14 days bills in full | Report only: snapshot, then delete with the owner |
+| `rds-previous-generation` | db.t2, db.m4, db.r4 are slower for about the same price | `instance_class` to the next generation |
 | `s3-lifecycle` | Incomplete multipart uploads are stored and billed forever | Add a lifecycle rule that aborts them after 7 days |
 | `logs-no-retention` | "Never expire" log groups only grow | `retention_in_days = 30` |
 | `untagged` | Spend without an owner can't be managed | Report only |
@@ -40,7 +43,7 @@ Cloud waste is rarely one big mistake. It is a forgotten 750 GB volume, a load b
 flowchart LR
     A[AWS account] -- read-only calls --> B[Snapshot]
     F[Sample data] --> B
-    B --> C[11 checks]
+    B --> C[14 checks]
     C --> D[Planner: Claude or deterministic]
     D --> E[Report]
     D --> G[Terraform patcher]
@@ -84,7 +87,7 @@ finops-agent audit --live --region us-east-1 --profile finops-readonly \
   --tf-dir ../infra --tf-state <(cd ../infra && terraform show -json) --out out
 ```
 
-Add `--use-claude` with `ANTHROPIC_API_KEY` set for ranked, explained findings. Add `--open-prs --repo owner/infra` with `GITHUB_TOKEN` set to open draft PRs.
+Add `--baseline out-last-week/findings.json` to see what's new since an earlier run, what got fixed and how much that saved. Add `--use-claude` with `ANTHROPIC_API_KEY` set for ranked, explained findings. Add `--open-prs --repo owner/infra` with `GITHUB_TOKEN` set to open draft PRs.
 
 ## Configuration
 
@@ -99,7 +102,7 @@ Add `--use-claude` with `ANTHROPIC_API_KEY` set for ranked, explained findings. 
 - Saving figures are list-price estimates for ranking, not a bill. Next: exact prices from the AWS Price List API.
 - One account and region per run. Next: AWS Organizations and multi-region.
 - Idle detection uses CPU only. Next: memory via the CloudWatch agent, and Compute Optimizer when enabled.
-- Next: Savings Plans and Reserved Instance coverage, RDS and NAT gateway checks, a `terraform plan` check on each PR, and a weekly Slack summary.
+- Next: Savings Plans and Reserved Instance coverage, a `terraform plan` check on each PR, and a weekly Slack summary.
 
 ## Layout
 

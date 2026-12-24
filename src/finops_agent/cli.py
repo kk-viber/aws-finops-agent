@@ -33,6 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--use-claude", action="store_true", help="Rank and explain findings with Claude")
     a.add_argument("--out", default="out", help="Output folder for report and PR drafts")
     a.add_argument("--save-snapshot", action="store_true", help="Also write the collected snapshot JSON")
+    a.add_argument("--baseline", help="findings.json from an earlier run, to show what's new and what got fixed")
     a.add_argument("--open-prs", action="store_true",
                    help="Open draft PRs on GitHub (needs GITHUB_TOKEN and --repo). Default is local drafts only.")
     a.add_argument("--repo", help="owner/name of the Terraform repo for --open-prs")
@@ -70,16 +71,21 @@ def main(argv: list[str] | None = None) -> int:
         drafts, unmanaged = build_drafts(findings, args.tf_dir, load_state(args.tf_state))
         write_drafts(drafts, out, Path(args.tf_dir).parent)
 
-    md = markdown.render(snap, findings, summary, drafts, unmanaged, warnings)
+    from . import history
+    previous = history.load(args.baseline)
+    changes = history.compare(previous, findings) if previous is not None else None
+    md = markdown.render(snap, findings, summary, drafts, unmanaged, warnings, changes)
     markdown.write(out, md, findings)
     from .report import html
     html.write(out, html.build_data(snap, findings, drafts, unmanaged,
-                                    Path(args.tf_dir).parent if args.tf_dir else None, summary))
+                                    Path(args.tf_dir).parent if args.tf_dir else None, summary, changes))
     if args.save_snapshot:
         import json
         (out / "snapshot.json").write_text(json.dumps(snap.to_dict(), indent=2))
 
     total = sum(f.monthly_saving_usd or 0 for f in findings)
+    if changes:
+        print(f"Since the last run: {len(changes['new'])} new, {len(changes['resolved'])} fixed.")
     print(f"{len(findings)} findings, about ${total:,.2f}/month. Report: {out / 'report.md'}. Dashboard: {out / 'dashboard.html'}. PR drafts: {len(drafts)}")
 
     if args.open_prs:

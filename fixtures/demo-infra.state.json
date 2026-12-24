@@ -139,6 +139,38 @@
             "id": "/app/web",
             "name": "/app/web"
           }
+        },
+        {
+          "address": "aws_db_instance.reports",
+          "mode": "managed",
+          "type": "aws_db_instance",
+          "name": "reports",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "db-REPORTS0001",
+            "identifier": "reports-db"
+          }
+        },
+        {
+          "address": "aws_db_instance.orders",
+          "mode": "managed",
+          "type": "aws_db_instance",
+          "name": "orders",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "db-ORDERS0001",
+            "identifier": "orders-db"
+          }
+        },
+        {
+          "address": "aws_nat_gateway.legacy",
+          "mode": "managed",
+          "type": "aws_nat_gateway",
+          "name": "legacy",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "id": "nat-0a1b2c3d4e5f60001"
+          }
         }
       ]
     }

@@ -55,3 +55,35 @@ def idle_load_balancers(snap: Snapshot, prices: PriceBook) -> list[Finding]:
             tags=lb.get("tags") or {},
         ))
     return out
+
+
+NAT_IDLE_GB_14D = 1.0
+
+
+@check("nat-idle")
+def idle_nat_gateways(snap: Snapshot, prices: PriceBook) -> list[Finding]:
+    out = []
+    for n in snap.nat_gateways:
+        gb = n.get("bytes_out_14d")
+        if n.get("state", "available") != "available" or gb is None:
+            continue
+        gb = gb / 1024**3
+        if gb >= NAT_IDLE_GB_14D:
+            continue
+        saving = prices.nat_month()
+        out.append(Finding(
+            check_id="nat-idle",
+            title="NAT gateway with almost no traffic",
+            resource_id=n["id"],
+            resource_name=name_of(n, n["id"]),
+            severity=Severity.MEDIUM,
+            monthly_saving_usd=round(saving, 2),
+            evidence=f"{gb:.2f} GB sent in 14 days. A NAT gateway is billed every hour it exists, plus data.",
+            recommendation="Check route tables for private subnets that still use it. If none need internet access, remove it; "
+                           "if only AWS services are reached, use VPC endpoints instead.",
+            fix=Fix(FixKind.DELETE, "aws_nat_gateway"),
+            confidence="medium",
+            needs_human_review=True,
+            tags=n.get("tags") or {},
+        ))
+    return out

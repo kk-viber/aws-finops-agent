@@ -1,0 +1,382 @@
+[
+ {
+  "check_id": "ebs-unattached",
+  "title": "Unattached EBS volume",
+  "resource_id": "vol-0a1b2c3d4e5f60004",
+  "resource_name": "old-db-backup",
+  "severity": "high",
+  "monthly_saving_usd": 75.0,
+  "evidence": "750 GB gp2 volume in state 'available' (not attached), created 669 days ago",
+  "recommendation": "Take a final snapshot, then delete the volume.",
+  "fix": {
+   "kind": "delete",
+   "resource_type": "aws_ebs_volume",
+   "attribute": null,
+   "new_value": null,
+   "extra_hcl": null
+  },
+  "confidence": "high",
+  "needs_human_review": true,
+  "explanation": "750 GB gp2 volume in state 'available' (not attached), created 669 days ago. Take a final snapshot, then delete the volume.",
+  "priority": 1,
+  "tags": {
+   "Name": "old-db-backup",
+   "owner": "data",
+   "cost-center": "cc-200"
+  },
+  "id": "ebs-unattached:vol-0a1b2c3d4e5f60004"
+ },
+ {
+  "check_id": "ec2-idle",
+  "title": "Idle or oversized EC2 instance",
+  "resource_id": "i-0a1b2c3d4e5f60001",
+  "resource_name": "api-server",
+  "severity": "high",
+  "monthly_saving_usd": 70.08,
+  "evidence": "m5.xlarge: CPU average 2.1% and max 7.8% over 14 days",
+  "recommendation": "Downsize to m5.large. Check memory use first: CloudWatch has no memory metric without the agent.",
+  "fix": {
+   "kind": "modify",
+   "resource_type": "aws_instance",
+   "attribute": "instance_type",
+   "new_value": "m5.large",
+   "extra_hcl": null
+  },
+  "confidence": "medium",
+  "needs_human_review": false,
+  "explanation": "m5.xlarge: CPU average 2.1% and max 7.8% over 14 days. Downsize to m5.large. Check memory use first: CloudWatch has no memory metric without the agent.",
+  "priority": 1,
+  "tags": {
+   "Name": "api-server",
+   "owner": "platform",
+   "cost-center": "cc-100"
+  },
+  "id": "ec2-idle:i-0a1b2c3d4e5f60001"
+ },
+ {
+  "check_id": "ebs-orphan-snapshot",
+  "title": "Old snapshot of a deleted volume",
+  "resource_id": "snap-0a1b2c3d4e5f60001",
+  "resource_name": "pre-migration backup",
+  "severity": "medium",
+  "monthly_saving_usd": 25.0,
+  "evidence": "408 days old, source volume vol-0a1b2c3d4e5f60999 no longer exists, not used by any AMI.",
+  "recommendation": "Confirm no restore need, then delete. Saving is an upper bound because snapshots are incremental.",
+  "fix": {
+   "kind": "report_only",
+   "resource_type": "aws_ebs_snapshot",
+   "attribute": null,
+   "new_value": null,
+   "extra_hcl": null
+  },
+  "confidence": "medium",
+  "needs_human_review": true,
+  "explanation": "408 days old, source volume vol-0a1b2c3d4e5f60999 no longer exists, not used by any AMI.. Confirm no restore need, then delete. Saving is an upper bound because snapshots are incremental.",
+  "priority": 2,
+  "tags": {},
+  "id": "ebs-orphan-snapshot:snap-0a1b2c3d4e5f60001"
+ },
+ {
+  "check_id": "ec2-previous-generation",
+  "title": "Previous-generation instance type",
+  "resource_id": "i-0a1b2c3d4e5f60002",
+  "resource_name": "batch-worker",
+  "severity": "medium",
+  "monthly_saving_usd": 21.17,
+  "evidence": "c4.xlarge is a previous generation; c5.xlarge is cheaper and faster.",
+  "recommendation": "Move to c5.xlarge. This needs a stop and start, so plan a short window.",
+  "fix": {
+   "kind": "modify",
+   "resource_type": "aws_instance",
+   "attribute": "instance_type",
+   "new_value": "c5.xlarge",
+   "extra_hcl": null
+  },
+  "confidence": "high",
+  "needs_human_review": false,
+  "explanation": "c4.xlarge is a previous generation; c5.xlarge is cheaper and faster.. Move to c5.xlarge. This needs a stop and start, so plan a short window.",
+  "priority": 2,
+  "tags": {
+   "Name": "batch-worker",
+   "owner": "data",
+   "cost-center": "cc-200"
+  },
+  "id": "ec2-previous-generation:i-0a1b2c3d4e5f60002"
+ },
+ {
+  "check_id": "lb-idle",
+  "title": "Idle load balancer",
+  "resource_id": "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/legacy-alb/0a1b2c3d4e5f6001",
+  "resource_name": "legacy-alb",
+  "severity": "medium",
+  "monthly_saving_usd": 16.43,
+  "evidence": "application load balancer with no healthy targets.",
+  "recommendation": "Confirm with the owner and delete it, with its listeners and target groups.",
+  "fix": {
+   "kind": "delete",
+   "resource_type": "aws_lb",
+   "attribute": null,
+   "new_value": null,
+   "extra_hcl": null
+  },
+  "confidence": "medium",
+  "needs_human_review": true,
+  "explanation": "application load balancer with no healthy targets.. Confirm with the owner and delete it, with its listeners and target groups.",
+  "priority": 3,
+  "tags": {},
+  "id": "lb-idle:arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/legacy-alb/0a1b2c3d4e5f6001"
+ },
+ {
+  "check_id": "ebs-unattached",
+  "title": "Unattached EBS volume",
+  "resource_id": "vol-0a1b2c3d4e5f60005",
+  "resource_name": "scratch",
+  "severity": "medium",
+  "monthly_saving_usd": 16.0,
+  "evidence": "200 GB gp3 volume in state 'available' (not attached), created 227 days ago",
+  "recommendation": "Take a final snapshot, then delete the volume.",
+  "fix": {
+   "kind": "delete",
+   "resource_type": "aws_ebs_volume",
+   "attribute": null,
+   "new_value": null,
+   "extra_hcl": null
+  },
+  "confidence": "high",
+  "needs_human_review": true,
+  "explanation": "200 GB gp3 volume in state 'available' (not attached), created 227 days ago. Take a final snapshot, then delete the volume.",
+  "priority": 3,
+  "tags": {
+   "Name": "scratch"
+  },
+  "id": "ebs-unattached:vol-0a1b2c3d4e5f60005"
+ },
+ {
+  "check_id": "ebs-gp2-to-gp3",
+  "title": "gp2 volume can move to gp3",
+  "resource_id": "vol-0a1b2c3d4e5f60002",
+  "resource_name": "batch-data",
+  "severity": "medium",
+  "monthly_saving_usd": 10.0,
+  "evidence": "500 GB gp2 volume. gp3 is about 20% cheaper per GB with a 3,000 IOPS baseline.",
+  "recommendation": "Change the volume type to gp3. The change is online, with no detach or downtime.",
+  "fix": {
+   "kind": "modify",
+   "resource_type": "aws_ebs_volume",
+   "attribute": "type",
+   "new_value": "gp3",
+   "extra_hcl": null
+  },
+  "confidence": "high",
+  "needs_human_review": false,
+  "explanation": "500 GB gp2 volume. gp3 is about 20% cheaper per GB with a 3,000 IOPS baseline.. Change the volume type to gp3. The change is online, with no detach or downtime.",
+  "priority": 3,
+  "tags": {
+   "Name": "batch-data",
+   "owner": "data",
+   "cost-center": "cc-200"
+  },
+  "id": "ebs-gp2-to-gp3:vol-0a1b2c3d4e5f60002"
+ },
+ {
+  "check_id": "ec2-stopped-with-ebs",
+  "title": "Stopped instance still paying for storage",
+  "resource_id": "i-0a1b2c3d4e5f60003",
+  "resource_name": "jenkins-old",
+  "severity": "medium",
+  "monthly_saving_usd": 10.0,
+  "evidence": "Stopped for 105 days with 100 GB of EBS attached.",
+  "recommendation": "Ask the owner whether it is still needed. If not, snapshot and terminate.",
+  "fix": {
+   "kind": "report_only",
+   "resource_type": "aws_instance",
+   "attribute": null,
+   "new_value": null,
+   "extra_hcl": null
+  },
+  "confidence": "medium",
+  "needs_human_review": true,
+  "explanation": "Stopped for 105 days with 100 GB of EBS attached.. Ask the owner whether it is still needed. If not, snapshot and terminate.",
+  "priority": 4,
+  "tags": {
+   "Name": "jenkins-old",
+   "owner": "platform"
+  },
+  "id": "ec2-stopped-with-ebs:i-0a1b2c3d4e5f60003"
+ },
+ {
+  "check_id": "logs-no-retention",
+  "title": "Log group keeps data forever",
+  "resource_id": "/aws/lambda/etl-nightly",
+  "resource_name": "/aws/lambda/etl-nightly",
+  "severity": "low",
+  "monthly_saving_usd": 5.4,
+  "evidence": "Retention is 'never expire', 210 GB stored, 180 GB older than 30 days",
+  "recommendation": "Set retention to 30 days, or export to S3 first if logs must be kept.",
+  "fix": {
+   "kind": "add",
+   "resource_type": "aws_cloudwatch_log_group",
+   "attribute": "retention_in_days",
+   "new_value": 30,
+   "extra_hcl": null
+  },
+  "confidence": "medium",
+  "needs_human_review": false,
+  "explanation": "Retention is 'never expire', 210 GB stored, 180 GB older than 30 days. Set retention to 30 days, or export to S3 first if logs must be kept.",
+  "priority": 4,
+  "tags": {},
+  "id": "logs-no-retention:/aws/lambda/etl-nightly"
+ },
+ {
+  "check_id": "eip-unassociated",
+  "title": "Elastic IP not attached to anything",
+  "resource_id": "eipalloc-0a1b2c3d4e5f60002",
+  "resource_name": "old-vpn",
+  "severity": "low",
+  "monthly_saving_usd": 3.65,
+  "evidence": "198.51.100.20 has no association. AWS charges for every public IPv4 address.",
+  "recommendation": "Release the address unless something (an allow-list, DNS) depends on it.",
+  "fix": {
+   "kind": "delete",
+   "resource_type": "aws_eip",
+   "attribute": null,
+   "new_value": null,
+   "extra_hcl": null
+  },
+  "confidence": "high",
+  "needs_human_review": true,
+  "explanation": "198.51.100.20 has no association. AWS charges for every public IPv4 address.. Release the address unless something (an allow-list, DNS) depends on it.",
+  "priority": 5,
+  "tags": {
+   "Name": "old-vpn"
+  },
+  "id": "eip-unassociated:eipalloc-0a1b2c3d4e5f60002"
+ },
+ {
+  "check_id": "s3-lifecycle",
+  "title": "S3 bucket has no lifecycle rule",
+  "resource_id": "demo-sandbox-logs",
+  "resource_name": "demo-sandbox-logs",
+  "severity": "low",
+  "monthly_saving_usd": 3.22,
+  "evidence": "820 GB stored, no lifecycle configuration, 140.0 GB in incomplete multipart uploads",
+  "recommendation": "Add a rule that aborts incomplete multipart uploads after 7 days. Review storage-class transitions separately; they depend on access patterns.",
+  "fix": {
+   "kind": "add",
+   "resource_type": "aws_s3_bucket",
+   "attribute": null,
+   "new_value": null,
+   "extra_hcl": "resource \"aws_s3_bucket_lifecycle_configuration\" \"demo_sandbox_logs\" {\n  bucket = \"demo-sandbox-logs\"\n\n  rule {\n    id     = \"abort-incomplete-uploads\"\n    status = \"Enabled\"\n    filter {}\n\n    abort_incomplete_multipart_upload {\n      days_after_initiation = 7\n    }\n  }\n}\n"
+  },
+  "confidence": "high",
+  "needs_human_review": false,
+  "explanation": "820 GB stored, no lifecycle configuration, 140.0 GB in incomplete multipart uploads. Add a rule that aborts incomplete multipart uploads after 7 days. Review storage-class transitions separately; they depend on access patterns.",
+  "priority": 5,
+  "tags": {},
+  "id": "s3-lifecycle:demo-sandbox-logs"
+ },
+ {
+  "check_id": "ebs-gp2-to-gp3",
+  "title": "gp2 volume can move to gp3",
+  "resource_id": "vol-0a1b2c3d4e5f60003",
+  "resource_name": "jenkins-home",
+  "severity": "low",
+  "monthly_saving_usd": 2.0,
+  "evidence": "100 GB gp2 volume. gp3 is about 20% cheaper per GB with a 3,000 IOPS baseline.",
+  "recommendation": "Change the volume type to gp3. The change is online, with no detach or downtime.",
+  "fix": {
+   "kind": "modify",
+   "resource_type": "aws_ebs_volume",
+   "attribute": "type",
+   "new_value": "gp3",
+   "extra_hcl": null
+  },
+  "confidence": "high",
+  "needs_human_review": false,
+  "explanation": "100 GB gp2 volume. gp3 is about 20% cheaper per GB with a 3,000 IOPS baseline.. Change the volume type to gp3. The change is online, with no detach or downtime.",
+  "priority": 5,
+  "tags": {
+   "Name": "jenkins-home",
+   "owner": "platform",
+   "cost-center": "cc-100"
+  },
+  "id": "ebs-gp2-to-gp3:vol-0a1b2c3d4e5f60003"
+ },
+ {
+  "check_id": "untagged",
+  "title": "Missing cost-allocation tags",
+  "resource_id": "i-0a1b2c3d4e5f60003",
+  "resource_name": "jenkins-old",
+  "severity": "low",
+  "monthly_saving_usd": 0.0,
+  "evidence": "Missing tags: cost-center",
+  "recommendation": "Add owner and cost-center tags so spend can be traced to a team.",
+  "fix": {
+   "kind": "report_only",
+   "resource_type": "aws_instance",
+   "attribute": null,
+   "new_value": null,
+   "extra_hcl": null
+  },
+  "confidence": "high",
+  "needs_human_review": false,
+  "explanation": "Missing tags: cost-center. Add owner and cost-center tags so spend can be traced to a team.",
+  "priority": 5,
+  "tags": {},
+  "id": "untagged:i-0a1b2c3d4e5f60003"
+ },
+ {
+  "check_id": "untagged",
+  "title": "Missing cost-allocation tags",
+  "resource_id": "i-0a1b2c3d4e5f60004",
+  "resource_name": "web-1",
+  "severity": "low",
+  "monthly_saving_usd": 0.0,
+  "evidence": "Missing tags: owner",
+  "recommendation": "Add owner and cost-center tags so spend can be traced to a team.",
+  "fix": {
+   "kind": "report_only",
+   "resource_type": "aws_instance",
+   "attribute": null,
+   "new_value": null,
+   "extra_hcl": null
+  },
+  "confidence": "high",
+  "needs_human_review": false,
+  "explanation": "Missing tags: owner. Add owner and cost-center tags so spend can be traced to a team.",
+  "priority": 5,
+  "tags": {},
+  "id": "untagged:i-0a1b2c3d4e5f60004"
+ },
+ {
+  "check_id": "untagged",
+  "title": "Missing cost-allocation tags",
+  "resource_id": "vol-0a1b2c3d4e5f60005",
+  "resource_name": "scratch",
+  "severity": "low",
+  "monthly_saving_usd": 0.0,
+  "evidence": "Missing tags: owner, cost-center",
+  "recommendation": "Add owner and cost-center tags so spend can be traced to a team.",
+  "fix": {
+   "kind": "report_only",
+   "resource_type": "aws_ebs_volume",
+   "attribute": null,
+   "new_value": null,
+   "extra_hcl": null
+  },
+  "confidence": "high",
+  "needs_human_review": false,
+  "explanation": "Missing tags: owner, cost-center. Add owner and cost-center tags so spend can be traced to a team.",
+  "priority": 5,
+  "tags": {},
+  "id": "untagged:vol-0a1b2c3d4e5f60005"
+ },
+ {
+  "id": "ec2-idle:i-0a1b2c3d4e5f60099",
+  "check_id": "ec2-idle",
+  "title": "Idle or oversized EC2 instance",
+  "resource_id": "i-0a1b2c3d4e5f60099",
+  "resource_name": "old-bastion",
+  "monthly_saving_usd": 60.74
+ }
+]

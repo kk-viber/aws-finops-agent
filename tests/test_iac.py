@@ -28,8 +28,8 @@ def test_finds_all_blocks():
 
 def test_drafts_and_unmanaged(snap, prices, tmp_path):
     (drafts, unmanaged), tf = drafts_for(snap, prices, tmp_path)
-    assert len(drafts) == 8
-    assert [d.slug[:2] for d in drafts] == [f"{n:02d}" for n in range(1, 9)]
+    assert len(drafts) == 10
+    assert [d.slug[:2] for d in drafts] == [f"{n:02d}" for n in range(1, 11)]
     # the "scratch" volume was created by hand, so it can't become a PR
     assert any(c.finding.resource_name == "scratch" and c.note.startswith("not managed") for c in unmanaged)
 
@@ -52,3 +52,9 @@ def test_delete_pr_is_labelled(snap, prices, tmp_path):
     delete = next(d for d in drafts if d.slug.startswith("01"))
     assert "needs-human-review" in delete.labels
     assert "old_db_backup" in delete.patch.diff(tmp_path)
+
+
+def test_rds_class_change_pr(snap, prices, tmp_path):
+    (drafts, _), _ = drafts_for(snap, prices, tmp_path)
+    rds = next(d for d in drafts if "rds-previous-generation" in d.slug)
+    assert '+  instance_class      = "db.m5.large"' in rds.patch.diff(tmp_path)

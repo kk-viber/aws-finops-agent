@@ -44,6 +44,8 @@ def collect(region: str, profile: str | None = None, account_alias: str | None =
         load_balancers=safe("load balancers", lambda: _load_balancers(session.client("elbv2"), cw, now), []),
         s3_buckets=safe("s3 buckets", lambda: _buckets(session.client("s3")), []),
         log_groups=safe("log groups", lambda: _log_groups(session.client("logs")), []),
+        nat_gateways=safe("nat gateways", lambda: _nat_gateways(ec2, cw, now), []),
+        rds_instances=safe("rds instances", lambda: _rds(session.client("rds"), cw, now), []),
         cost_by_service_30d=safe("cost explorer", lambda: _cost_by_service(session, now), {}),
     )
     for w in warnings:
@@ -201,3 +203,44 @@ def _cost_by_service(session, now: datetime) -> dict[str, float]:
         for g in period.get("Groups", []):
             totals[g["Keys"][0]] = totals.get(g["Keys"][0], 0) + float(g["Metrics"]["UnblendedCost"]["Amount"])
     return {k: round(v, 2) for k, v in sorted(totals.items(), key=lambda kv: -kv[1])}
+
+
+def _metric_sum(cw, namespace: str, metric: str, dim: str, value: str, now: datetime, stat: str = "Sum") -> float | None:
+    points = cw.get_metric_statistics(
+        Namespace=namespace, MetricName=metric, Dimensions=[{"Name": dim, "Value": value}],
+        StartTime=now - LOOKBACK, EndTime=now, Period=86400, Statistics=[stat],
+    ).get("Datapoints", [])
+    if not points:
+        return None
+    return sum(p[stat] for p in points) if stat == "Sum" else max(p[stat] for p in points)
+
+
+def _nat_gateways(ec2, cw, now: datetime) -> list[dict[str, Any]]:
+    out = []
+    for n in _paginate(ec2, "describe_nat_gateways", "NatGateways"):
+        if n["State"] != "available":
+            continue
+        out.append({
+            "id": n["NatGatewayId"],
+            "state": n["State"],
+            "tags": _tags(n.get("Tags")),
+            "bytes_out_14d": _metric_sum(cw, "AWS/NATGateway", "BytesOutToDestination", "NatGatewayId", n["NatGatewayId"], now),
+        })
+    return out
+
+
+def _rds(rds, cw, now: datetime) -> list[dict[str, Any]]:
+    out = []
+    for db in _paginate(rds, "describe_db_instances", "DBInstances"):
+        conns = _metric_sum(cw, "AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier",
+                            db["DBInstanceIdentifier"], now, stat="Maximum")
+        out.append({
+            "identifier": db["DBInstanceIdentifier"],
+            "instance_class": db["DBInstanceClass"],
+            "engine": db["Engine"],
+            "multi_az": db.get("MultiAZ", False),
+            "status": db["DBInstanceStatus"],
+            "max_connections_14d": None if conns is None else int(conns),
+            "tags": _tags(db.get("TagList")),
+        })
+    return out

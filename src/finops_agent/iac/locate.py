@@ -15,6 +15,8 @@ ID_ATTRIBUTE = {
     "aws_lb": "arn",
     "aws_s3_bucket": "bucket",
     "aws_cloudwatch_log_group": "name",
+    "aws_db_instance": "identifier",
+    "aws_nat_gateway": "id",
 }
 
 

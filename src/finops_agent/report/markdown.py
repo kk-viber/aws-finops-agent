@@ -14,7 +14,7 @@ def money(v: float | None) -> str:
 
 
 def render(snap: Snapshot, findings: list[Finding], summary: str | None, drafts: list, unmanaged: list,
-           warnings: list[str] | None = None) -> str:
+           warnings: list[str] | None = None, changes: dict | None = None) -> str:
     total = sum(f.monthly_saving_usd or 0 for f in findings)
     spend = sum(snap.cost_by_service_30d.values())
     lines = [
@@ -30,6 +30,9 @@ def render(snap: Snapshot, findings: list[Finding], summary: str | None, drafts:
     ]
     if summary:
         lines += ["## Summary", "", summary, ""]
+    if changes:
+        from ..history import markdown as changes_md
+        lines += changes_md(changes)
     if snap.cost_by_service_30d:
         lines += ["## Spend, last 30 days", "", "| Service | Cost |", "|---|---|"]
         for svc, cost in list(snap.cost_by_service_30d.items())[:8]:

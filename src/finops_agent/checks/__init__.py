@@ -22,7 +22,7 @@ def check(check_id: str) -> Callable[[CheckFn], CheckFn]:
 
 def run_all(snapshot: Snapshot, prices: PriceBook, only: set[str] | None = None) -> list[Finding]:
     # Import modules so their @check decorators register.
-    from . import compute, network, storage, hygiene  # noqa: F401
+    from . import compute, database, network, storage, hygiene  # noqa: F401
 
     findings: list[Finding] = []
     for check_id, fn in REGISTRY.items():

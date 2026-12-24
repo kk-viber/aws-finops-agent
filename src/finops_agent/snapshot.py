@@ -25,6 +25,8 @@ class Snapshot:
     load_balancers: list[dict[str, Any]] = field(default_factory=list)
     s3_buckets: list[dict[str, Any]] = field(default_factory=list)
     log_groups: list[dict[str, Any]] = field(default_factory=list)
+    nat_gateways: list[dict[str, Any]] = field(default_factory=list)
+    rds_instances: list[dict[str, Any]] = field(default_factory=list)
     cost_by_service_30d: dict[str, float] = field(default_factory=dict)
 
     @classmethod
@@ -40,6 +42,8 @@ class Snapshot:
             load_balancers=data.get("load_balancers", []),
             s3_buckets=data.get("s3_buckets", []),
             log_groups=data.get("log_groups", []),
+            nat_gateways=data.get("nat_gateways", []),
+            rds_instances=data.get("rds_instances", []),
             cost_by_service_30d=data.get("cost_by_service_30d", {}),
         )
 
@@ -59,6 +63,8 @@ class Snapshot:
             "load_balancers": self.load_balancers,
             "s3_buckets": self.s3_buckets,
             "log_groups": self.log_groups,
+            "nat_gateways": self.nat_gateways,
+            "rds_instances": self.rds_instances,
             "cost_by_service_30d": self.cost_by_service_30d,
         }
 
