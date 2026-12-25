@@ -7,10 +7,10 @@ It looks at an AWS account, finds money being wasted (idle instances, unattached
 ```text
 $ finops-agent audit --fixtures fixtures/sample-account.json \
     --tf-dir demo-infra --tf-state fixtures/demo-infra.state.json
-18 findings, about $421.47/month. Report: out/report.md. PR drafts: 10
+19 findings, about $510.07/month. Report: out/report.md. PR drafts: 10
 ```
 
-On the sample account that is about 33% of the last 30 days' spend. See the [sample report](docs/sample-report.md) and a [sample pull request](docs/sample-pr.md).
+On the sample account that is about 40% of the last 30 days' spend. See the [sample report](docs/sample-report.md) and a [sample pull request](docs/sample-pr.md).
 
 Every run also writes `out/dashboard.html`: a single-file, clickable dashboard with savings by check, a filterable list of findings with their evidence, and each drafted PR with its diff. It needs no server; open it in a browser.
 
@@ -35,6 +35,7 @@ Cloud waste is rarely one big mistake. It is a forgotten 750 GB volume, a load b
 | `rds-previous-generation` | db.t2, db.m4, db.r4 are slower for about the same price | `instance_class` to the next generation |
 | `s3-lifecycle` | Incomplete multipart uploads are stored and billed forever | Add a lifecycle rule that aborts them after 7 days |
 | `logs-no-retention` | "Never expire" log groups only grow | `retention_in_days = 30` |
+| `savings-plans-coverage` | Steady compute under 50% covered by Savings Plans pays on-demand prices | Report only: AWS's own recommendation, for finance to decide |
 | `untagged` | Spend without an owner can't be managed | Report only |
 
 ## How it works
@@ -43,7 +44,7 @@ Cloud waste is rarely one big mistake. It is a forgotten 750 GB volume, a load b
 flowchart LR
     A[AWS account] -- read-only calls --> B[Snapshot]
     F[Sample data] --> B
-    B --> C[14 checks]
+    B --> C[15 checks]
     C --> D[Planner: Claude or deterministic]
     D --> E[Report]
     D --> G[Terraform patcher]
@@ -102,7 +103,7 @@ Add `--baseline out-last-week/findings.json` to see what's new since an earlier 
 - Saving figures are list-price estimates for ranking, not a bill. Next: exact prices from the AWS Price List API.
 - One account and region per run. Next: AWS Organizations and multi-region.
 - Idle detection uses CPU only. Next: memory via the CloudWatch agent, and Compute Optimizer when enabled.
-- Next: Savings Plans and Reserved Instance coverage, a `terraform plan` check on each PR, and a weekly Slack summary.
+- Next: Reserved Instance coverage for RDS, several regions in one run, a `terraform plan` check on each PR, and a weekly Slack summary.
 
 ## Layout
 

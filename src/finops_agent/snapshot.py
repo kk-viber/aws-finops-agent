@@ -27,6 +27,7 @@ class Snapshot:
     log_groups: list[dict[str, Any]] = field(default_factory=list)
     nat_gateways: list[dict[str, Any]] = field(default_factory=list)
     rds_instances: list[dict[str, Any]] = field(default_factory=list)
+    commitments: dict[str, Any] = field(default_factory=dict)
     cost_by_service_30d: dict[str, float] = field(default_factory=dict)
 
     @classmethod
@@ -44,6 +45,7 @@ class Snapshot:
             log_groups=data.get("log_groups", []),
             nat_gateways=data.get("nat_gateways", []),
             rds_instances=data.get("rds_instances", []),
+            commitments=data.get("commitments", {}),
             cost_by_service_30d=data.get("cost_by_service_30d", {}),
         )
 
@@ -65,6 +67,7 @@ class Snapshot:
             "log_groups": self.log_groups,
             "nat_gateways": self.nat_gateways,
             "rds_instances": self.rds_instances,
+            "commitments": self.commitments,
             "cost_by_service_30d": self.cost_by_service_30d,
         }
 

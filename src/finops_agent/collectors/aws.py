@@ -47,6 +47,7 @@ def collect(region: str, profile: str | None = None, account_alias: str | None =
         nat_gateways=safe("nat gateways", lambda: _nat_gateways(ec2, cw, now), []),
         rds_instances=safe("rds instances", lambda: _rds(session.client("rds"), cw, now), []),
         cost_by_service_30d=safe("cost explorer", lambda: _cost_by_service(session, now), {}),
+        commitments=safe("savings plans", lambda: _commitments(session, now), {}),
     )
     for w in warnings:
         log.warning(w)
@@ -244,3 +245,30 @@ def _rds(rds, cw, now: datetime) -> list[dict[str, Any]]:
             "tags": _tags(db.get("TagList")),
         })
     return out
+
+
+def _commitments(session, now: datetime) -> dict[str, Any]:
+    """Savings Plans coverage for the last 30 days and AWS's own purchase recommendation (read-only)."""
+    ce = session.client("ce", region_name="us-east-1")
+    period = {"Start": (now - timedelta(days=30)).date().isoformat(), "End": now.date().isoformat()}
+    cov = ce.get_savings_plans_coverage(TimePeriod=period).get("SavingsPlansCoverages", [])
+    total = {"covered": 0.0, "on_demand": 0.0}
+    for c in cov:
+        d = c.get("Coverage", {})
+        total["covered"] += float(d.get("SpendCoveredBySavingsPlans", 0) or 0)
+        total["on_demand"] += float(d.get("OnDemandCost", 0) or 0)
+    spend = total["covered"] + total["on_demand"]
+    rec = ce.get_savings_plans_purchase_recommendation(
+        SavingsPlansType="COMPUTE_SP", TermInYears="ONE_YEAR", PaymentOption="NO_UPFRONT", LookbackPeriodInDays="THIRTY_DAYS",
+    ).get("SavingsPlansPurchaseRecommendation", {})
+    summary = rec.get("SavingsPlansPurchaseRecommendationSummary") or {}
+    return {
+        "coverage_pct": round(100 * total["covered"] / spend, 1) if spend else None,
+        "on_demand_compute_30d": round(total["on_demand"], 2),
+        "recommendation": {
+            "type": "Compute Savings Plan", "term": "1 year", "payment": "no upfront",
+            "hourly_commitment": float(summary.get("HourlyCommitmentToPurchase", 0) or 0),
+            "estimated_monthly_saving": float(summary.get("EstimatedMonthlySavingsAmount", 0) or 0),
+            "estimated_saving_pct": float(summary.get("EstimatedSavingsPercentage", 0) or 0),
+        } if summary else None,
+    }

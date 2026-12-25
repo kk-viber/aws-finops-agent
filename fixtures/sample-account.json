@@ -292,5 +292,17 @@
         "owner": "platform"
       }
     }
-  ]
+  ],
+  "commitments": {
+    "coverage_pct": 8.5,
+    "on_demand_compute_30d": 560.4,
+    "recommendation": {
+      "type": "Compute Savings Plan",
+      "term": "1 year",
+      "payment": "no upfront",
+      "hourly_commitment": 0.42,
+      "estimated_monthly_saving": 88.6,
+      "estimated_saving_pct": 22.1
+    }
+  }
 }
