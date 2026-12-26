@@ -80,6 +80,8 @@ ls out/prs/                 # one folder per PR: PR.md + changes.diff
 pytest -q                   # 20 tests, including the read-only guard against moto
 ```
 
+Several regions in one run: pass `--region us-east-1,eu-west-1` (live) or several snapshot files (`--fixtures us.json eu.json`). The report adds a by-region table; account-wide checks such as Savings Plans run once.
+
 Against your own account (use a read-only role):
 
 ```bash
@@ -101,9 +103,9 @@ Add `--baseline out-last-week/findings.json` to see what's new since an earlier 
 ## Limitations and roadmap
 
 - Saving figures are list-price estimates for ranking, not a bill. Next: exact prices from the AWS Price List API.
-- One account and region per run. Next: AWS Organizations and multi-region.
+- One account per run. Next: AWS Organizations.
 - Idle detection uses CPU only. Next: memory via the CloudWatch agent, and Compute Optimizer when enabled.
-- Next: Reserved Instance coverage for RDS, several regions in one run, a `terraform plan` check on each PR, and a weekly Slack summary.
+- Next: Reserved Instance coverage for RDS, a `terraform plan` check on each PR, and a weekly Slack summary.
 
 ## Layout
 

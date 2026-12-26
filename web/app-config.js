@@ -6,7 +6,7 @@ window.APP = {
   module: "finops_agent.web",
   entry: "run_files",
   inputs: [
-    {id: "snapshot", label: "Account snapshot (JSON)", required: true, help: "Make one with: finops-agent audit --live --save-snapshot. The browser never connects to AWS."},
+    {id: "snapshot", label: "Account snapshots (JSON)", required: true, multiple: true, help: "One file per region.  Make them with: finops-agent audit --live --save-snapshot. The browser never connects to AWS."},
     {id: "prices", label: "Price overrides (optional)", help: "JSON with your own prices, if they differ from list prices."}
   ]
 };
