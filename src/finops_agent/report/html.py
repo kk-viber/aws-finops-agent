@@ -194,7 +194,7 @@ function detail() {
   if (!f) { $('detail').innerHTML = ''; return; }
   const pr = prOf[f.id];
   const fix = f.fix.attribute ? `${f.fix.attribute} = ${f.fix.new_value}` : f.fix.kind.replace('_', ' ');
-  $('detail').innerHTML = `<h3 style="margin:0;font-size:22px">${esc(f.resource_name)}</h3><div class="note">${esc(f.resource_id)}</div>
+  $('detail').innerHTML = `<h3 style="margin:0;font-size:22px">${esc(f.resource_name)}</h3><div class="note">${esc(f.resource_id)}${f.region ? ' · ' + esc(f.region) : ''}</div>
   <dl><dt>Evidence</dt><dd>${esc(f.evidence)}</dd><dt>Recommendation</dt><dd>${esc(f.recommendation)}</dd>
   <dt>Estimated saving</dt><dd class="num" style="font-size:24px;font-weight:700">${esc(usd(f.monthly_saving_usd))} a month</dd>
   <dt>Fix</dt><dd>${esc(f.fix.resource_type)}: ${esc(fix)} · confidence ${esc(f.confidence)}</dd>

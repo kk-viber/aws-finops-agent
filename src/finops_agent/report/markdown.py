@@ -38,10 +38,20 @@ def render(snap: Snapshot, findings: list[Finding], summary: str | None, drafts:
         for svc, cost in list(snap.cost_by_service_30d.items())[:8]:
             lines.append(f"| {svc} | {money(cost)} |")
         lines.append("")
-    lines += ["## Findings", "", "| # | Check | Resource | Saving/mo | Severity | Fix |", "|---|---|---|---|---|---|"]
+    regions = sorted({f.region for f in findings if f.region})
+    if len(regions) > 1:
+        lines += ["## By region", "", "| Region | Findings | Saving/mo |", "|---|---|---|"]
+        for r in regions:
+            rf = [f for f in findings if f.region == r]
+            lines.append(f"| {r} | {len(rf)} | {money(sum(f.monthly_saving_usd or 0 for f in rf))} |")
+        lines.append("")
+    multi = len(regions) > 1
+    lines += ["## Findings", "", "| # | Check | Resource | " + ("Region | " if multi else "") + "Saving/mo | Severity | Fix |",
+              "|---|---|---|" + ("---|" if multi else "") + "---|---|---|"]
     for n, f in enumerate(findings, start=1):
         fix = f.fix.kind.value.replace("_", " ") + (" (needs review)" if f.needs_human_review else "")
-        lines.append(f"| {n} | {f.title} | {f.resource_name} | {money(f.monthly_saving_usd)} | {f.severity.value} | {fix} |")
+        lines.append(f"| {n} | {f.title} | {f.resource_name} | " + (f"{f.region} | " if multi else "")
+                     + f"{money(f.monthly_saving_usd)} | {f.severity.value} | {fix} |")
     lines += ["", "## Details", ""]
     for n, f in enumerate(findings, start=1):
         lines += [f"**{n}. {f.title}: {f.resource_name}** (`{f.resource_id}`)", "",

@@ -17,6 +17,8 @@
         "s3:GetBucketLocation",
         "ce:GetCostAndUsage",
         "ce:GetRightsizingRecommendation",
+        "ce:GetSavingsPlansCoverage",
+        "ce:GetSavingsPlansPurchaseRecommendation",
         "compute-optimizer:Get*",
         "pricing:GetProducts",
         "iam:ListAccountAliases"

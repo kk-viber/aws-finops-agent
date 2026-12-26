@@ -8,8 +8,8 @@ def by_check(findings, check_id):
 
 def test_sample_account_totals(snap, prices):
     findings = run_all(snap, prices)
-    assert len(findings) == 18
-    assert round(sum(f.monthly_saving_usd or 0 for f in findings), 2) == 421.47
+    assert len(findings) == 19
+    assert round(sum(f.monthly_saving_usd or 0 for f in findings), 2) == 510.07
 
 
 def test_unattached_volumes_are_deletes_needing_review(snap, prices):
@@ -69,3 +69,14 @@ def test_old_database_class_moves_to_next_generation(snap, prices):
     found = by_check(run_all(snap, prices), "rds-previous-generation")
     assert found["orders-db"].fix.new_value == "db.m5.large"
     assert found["orders-db"].monthly_saving_usd == 5.84  # Multi-AZ doubles the price difference
+
+
+def test_savings_plan_is_report_only_and_needs_a_person(snap, prices):
+    found = by_check(run_all(snap, prices), "savings-plans-coverage")
+    f = found["Compute Savings Plan"]
+    assert f.monthly_saving_usd == 88.6 and f.fix.kind == FixKind.REPORT_ONLY and f.needs_human_review
+
+
+def test_no_savings_plan_finding_when_coverage_is_good(snap, prices):
+    snap.commitments = {**snap.commitments, "coverage_pct": 80}
+    assert not by_check(run_all(snap, prices), "savings-plans-coverage")

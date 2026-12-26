@@ -14,7 +14,7 @@ flowchart LR
         G[Read-only guard<br/>blocks any non-read call]
         COL[Collectors]
         SNAP[(Snapshot JSON)]
-        CHK[14 checks<br/>pure functions]
+        CHK[15 checks<br/>pure functions]
         PLAN[Planner<br/>Claude or deterministic]
         REP[Report<br/>Markdown + JSON]
         IAC[IaC patcher<br/>state lookup + minimal HCL edit]

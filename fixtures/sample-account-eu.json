@@ -1,0 +1,63 @@
+{
+  "account_alias": "demo-sandbox",
+  "region": "eu-west-1",
+  "collected_at": "2026-12-15T06:00:00Z",
+  "ec2_instances": [
+    {
+      "id": "i-0e1a2b3c4d5e60001",
+      "type": "t2.large",
+      "state": "running",
+      "launch_time": "2025-09-01T09:00:00Z",
+      "tags": {
+        "Name": "eu-reporting",
+        "owner": "data",
+        "cost-center": "cc-200"
+      },
+      "cpu_avg_14d": 31.0,
+      "cpu_max_14d": 88.0,
+      "volume_ids": [
+        "vol-0e1a2b3c4d5e60001"
+      ]
+    }
+  ],
+  "ebs_volumes": [
+    {
+      "id": "vol-0e1a2b3c4d5e60001",
+      "type": "gp3",
+      "size_gb": 80,
+      "state": "in-use",
+      "attached_to": [
+        "i-0e1a2b3c4d5e60001"
+      ],
+      "create_time": "2025-09-01T09:00:00Z",
+      "tags": {
+        "Name": "eu-reporting-root",
+        "owner": "data",
+        "cost-center": "cc-200"
+      }
+    },
+    {
+      "id": "vol-0e1a2b3c4d5e60002",
+      "type": "gp2",
+      "size_gb": 300,
+      "state": "available",
+      "attached_to": [],
+      "create_time": "2025-10-10T09:00:00Z",
+      "tags": {
+        "Name": "eu-old-export",
+        "owner": "data",
+        "cost-center": "cc-200"
+      }
+    }
+  ],
+  "elastic_ips": [
+    {
+      "allocation_id": "eipalloc-0e1a2b3c4d5e60001",
+      "public_ip": "203.0.113.40",
+      "association_id": null,
+      "tags": {
+        "Name": "eu-spare-ip"
+      }
+    }
+  ]
+}

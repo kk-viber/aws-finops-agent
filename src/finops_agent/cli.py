@@ -22,9 +22,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
     a = sub.add_parser("audit", help="Run the audit")
     src = a.add_mutually_exclusive_group(required=True)
-    src.add_argument("--fixtures", help="Path to a snapshot JSON (demo mode, no AWS needed)")
+    src.add_argument("--fixtures", nargs="+", help="Snapshot JSON file(s), one per region (demo mode, no AWS needed)")
     src.add_argument("--live", action="store_true", help="Collect from AWS with read-only calls")
-    a.add_argument("--region", default=os.environ.get("AWS_REGION", "us-east-1"))
+    a.add_argument("--region", default=os.environ.get("AWS_REGION", "us-east-1"),
+                   help="Region, or several separated by commas (us-east-1,eu-west-1)")
     a.add_argument("--profile", help="AWS profile name (use a read-only role)")
     a.add_argument("--tf-dir", help="Terraform directory to draft fixes against")
     a.add_argument("--tf-state", help="`terraform show -json` output for that directory")
@@ -52,14 +53,22 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     warnings: list[str] = []
+    snaps: list[Snapshot] = []
     if args.live:
         from .collectors.aws import collect
-        snap, warnings = collect(args.region, args.profile)
+        for region in [r.strip() for r in args.region.split(",") if r.strip()]:
+            s, w = collect(region, args.profile)
+            snaps.append(s)
+            warnings += [f"{region}: {x}" for x in w]
     else:
-        snap = Snapshot.load(args.fixtures)
+        snaps = [Snapshot.load(p) for p in args.fixtures]
+    snap = snaps[0]
+    if len(snaps) > 1:
+        snap = Snapshot(**{**snap.__dict__, "region": ", ".join(s.region for s in snaps)})
 
     out = Path(args.out)
-    findings = run_all(snap, PriceBook.from_file(args.prices), set(args.only.split(",")) if args.only else None)
+    from .checks import run_regions
+    findings = run_regions(snaps, PriceBook.from_file(args.prices), set(args.only.split(",")) if args.only else None)
     summary = None
     if args.use_claude:
         findings, summary = rank_with_claude(findings)
@@ -81,7 +90,9 @@ def main(argv: list[str] | None = None) -> int:
                                     Path(args.tf_dir).parent if args.tf_dir else None, summary, changes))
     if args.save_snapshot:
         import json
-        (out / "snapshot.json").write_text(json.dumps(snap.to_dict(), indent=2))
+        for s in snaps:
+            name = "snapshot.json" if len(snaps) == 1 else f"snapshot-{s.region}.json"
+            (out / name).write_text(json.dumps(s.to_dict(), indent=2))
 
     total = sum(f.monthly_saving_usd or 0 for f in findings)
     if changes:

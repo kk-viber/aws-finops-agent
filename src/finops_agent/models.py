@@ -52,6 +52,7 @@ class Finding:
     explanation: str | None = None     # filled by the planner
     priority: int | None = None        # 1 = do first; filled by the planner
     tags: dict[str, str] = field(default_factory=dict)
+    region: str = ""
 
     @property
     def id(self) -> str:
